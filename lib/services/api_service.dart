@@ -1,26 +1,39 @@
+// lib/services/api_service.dart
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/user_model.dart';
 
-class ApiService {
-  static const String baseUrl =
-      'https://2fa0d036-25f8-4bc9-80a4-ff1726e4e097.mock.pstmn.io/caddayn/mock/users';
+class ApiClient {
+  final String baseUrl;
 
-  Future<User> fetchUser(String userId) async {
-    final url = Uri.parse('$baseUrl/$userId');
+  ApiClient({required this.baseUrl});
 
-    final response = await http.get(url).timeout(const Duration(seconds: 10));
+  // fetchUser now accepts an ID to build the URL dynamically
+  Future<ApiService> fetchUser(String userId) async {
+    final url = Uri.parse('$baseUrl/caddayn/mock/users/$userId');
 
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
+    try {
+      final response = await http.get(url);
+      final jsonMap = jsonDecode(response.body);
 
-      if (data['success'] == true && data['data']?['user'] != null) {
-        return User.fromJson(data['data']['user']);
+      if (response.statusCode == 200) {
+        return ApiService.fromJson(jsonMap);
       } else {
-        throw Exception("Something went wrong!!");
+        final errorMsg = jsonMap['error'] as String? ??
+            "Server Error: ${response.statusCode}";
+
+        return ApiService(
+          success: false,
+          error: errorMsg,
+          data: null, // FIXED: no Data.empty()
+        );
       }
-    } else {
-      throw Exception("No user found");
+    } catch (e) {
+      return ApiService(
+        success: false,
+        error: 'Something went wrong', // simple & clear
+        data: null, // FIXED
+      );
     }
   }
 }
