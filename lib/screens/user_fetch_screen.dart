@@ -13,7 +13,7 @@ class UserFetchScreen extends StatefulWidget {
 }
 
 class _UserFetchScreenState extends State<UserFetchScreen> {
-  final _userIdController = TextEditingController(text: '1');
+  final _userIdController = TextEditingController();
 
   @override
   void dispose() {
@@ -25,11 +25,10 @@ class _UserFetchScreenState extends State<UserFetchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       // light pink background, like the design
-      backgroundColor: const Color(0xFFFFF4FB),
+      backgroundColor: Colors.white,
       body: SafeArea(
-        child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            padding: const EdgeInsets.symmetric(vertical: 30),
             child: Consumer<UserProvider>(
               builder: (context, provider, _) {
                 final isFetching = provider.status == Status.loading;
@@ -38,41 +37,49 @@ class _UserFetchScreenState extends State<UserFetchScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // USER ID TEXT FIELD
-                    TextFormField(
-                      controller: _userIdController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        hintText: '1',
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 16,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF00B24C), // green border
-                            width: 2,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1200), // Limits width on Desktop
+                      child: TextFormField(
+                        controller: _userIdController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 10,
                           ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF00B24C),
-                            width: 2,
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(
+                              color: Colors.green, // green border
+                              width: 2,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(500),
+                            borderSide: const BorderSide(
+                              color: Colors.green,
+                              width: 2,
+                            ),
                           ),
                         ),
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
 
                     // FETCH BUTTON
                     SizedBox(
-                      width: 180,
+                      width: 140,
                       height: 46,
                       child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1565C0), // Make sure to keep your blue color
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30), // CHANGE THIS VALUE to make it rounder
+                          ),
+                        ),
                         onPressed: isFetching
                             ? null
                             : () {
@@ -121,7 +128,6 @@ class _UserFetchScreenState extends State<UserFetchScreen> {
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 }
